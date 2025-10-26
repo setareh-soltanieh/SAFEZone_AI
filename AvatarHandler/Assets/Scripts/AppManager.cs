@@ -4,6 +4,13 @@ using UnityEngine;
 using UnityEngine.Networking;
 using System.Collections;
 
+
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Networking;
+using System.Collections;
+
 /// <summary>
 /// Singleton AppManager that handles global application state
 /// </summary>
@@ -33,9 +40,9 @@ public class AppManager : MonoBehaviour
     [SerializeField] private int serverPort = 5004;
     
     [Header("Current Session Data")]
-    [SerializeField] private TherapistProfile selectedTherapist;
+    public TherapistProfile selectedTherapist;
     [SerializeField] private TherapyType selectedTherapyType;
-    [SerializeField] private QuestionnaireData currentQuestionnaire;
+    public List<Question> completedQuestions;
     [SerializeField] private UserProfile currentUser;
     
     // Events
@@ -47,9 +54,11 @@ public class AppManager : MonoBehaviour
     // Properties
     public TherapistProfile SelectedTherapist => selectedTherapist;
     public TherapyType SelectedTherapyType => selectedTherapyType;
-    public QuestionnaireData CurrentQuestionnaire => currentQuestionnaire;
+
     public UserProfile CurrentUser => currentUser;
-    public string ServerURL => $"http://{serverIP}:{serverPort}";
+    
+    // The submission endpoint URL for ClientInfoSender's format
+    public string ServerSubmissionURL => $"http://{serverIP}:{serverPort}/submit-questionnaire";
     
     private void Awake()
     {
@@ -67,8 +76,7 @@ public class AppManager : MonoBehaviour
     
     private void Initialize()
     {
-        // Initialize default data
-        currentQuestionnaire = new QuestionnaireData();
+
         currentUser = new UserProfile();
     }
     
@@ -93,37 +101,74 @@ public class AppManager : MonoBehaviour
     }
     
     /// <summary>
-    /// Submit questionnaire to server
+    /// Submit questionnaire to server using the format expected by the Python server.
+    /// This method is now the centralized submission handler.
     /// </summary>
-    public void SubmitQuestionnaire(QuestionnaireData questionnaire)
+    public void SubmitQuestionnaire()
     {
-        currentQuestionnaire = questionnaire;
-        StartCoroutine(SendQuestionnaireToServer(questionnaire));
+        if (SelectedTherapist == null)
+        {
+            Debug.LogError("Cannot submit: No therapist selected.");
+            OnQuestionnaireSubmissionComplete?.Invoke(false);
+            return;
+        }
+        
+        // 1. Convert C# objects to the server's expected JSON format (SubmissionPayload)
+        SubmissionPayload payload = CreateSubmissionPayload(SelectedTherapist, completedQuestions);
+
+        // 2. Convert payload to JSON string
+        string jsonPayload = JsonUtility.ToJson(payload);
+
+        Debug.Log("Submitting JSON payload: " + jsonPayload);
+        
+        // 3. Send the JSON to the server
+        StartCoroutine(SendQuestionnaireDataToServer(jsonPayload));
+    }
+    
+    /// <summary>
+    /// Combines therapist and questionnaire data into the SubmissionPayload structure.
+    /// </summary>
+    private SubmissionPayload CreateSubmissionPayload(TherapistProfile therapistData, List<Question> questions)
+    {
+        // Convert TherapistProfile to the simplified submission format
+        TherapistSubmission therapistSub = new TherapistSubmission
+        {
+            id = therapistData.id,
+            name = therapistData.name,
+            specialization = therapistData.specialization
+        };
+
+        // Convert Question list to the submission format
+        List<QuestionSubmission> qSubs = new List<QuestionSubmission>();
+        foreach (var q in questions)
+        {
+            qSubs.Add(new QuestionSubmission
+            {
+                question = q.prompt,
+                answer = q.answer 
+            });
+        }
+
+        // Create the final payload
+        SubmissionPayload payload = new SubmissionPayload
+        {
+            therapist = therapistSub,
+            questionnaire = qSubs,
+            timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            userId = CurrentUser.userId // Use the user ID from AppManager
+        };
+
+        return payload;
     }
     
     /// <summary>
     /// Coroutine to send questionnaire data to server
     /// </summary>
-    private IEnumerator SendQuestionnaireToServer(QuestionnaireData questionnaire)
+    private IEnumerator SendQuestionnaireDataToServer(string jsonData)
     {
-        string url = ServerURL + "/submit-questionnaire";
+        MenuManager.Instance.ShowLoading(true, "Submitting data...");
         
-        // Create session data with all relevant information
-        SessionData sessionData = new SessionData
-        {
-            timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-            therapistId = selectedTherapist?.id ?? "",
-            therapistName = selectedTherapist?.name ?? "",
-            therapyType = selectedTherapyType.ToString(),
-            userId = currentUser.userId,
-            userName = currentUser.userName,
-            questionnaire = questionnaire
-        };
-        
-        string jsonData = JsonUtility.ToJson(sessionData, true);
-        Debug.Log($"Sending questionnaire data: {jsonData}");
-        
-        UnityWebRequest request = new UnityWebRequest(url, "POST");
+        UnityWebRequest request = new UnityWebRequest(ServerSubmissionURL, "POST");
         byte[] jsonToSend = new System.Text.UTF8Encoding().GetBytes(jsonData);
         request.uploadHandler = new UploadHandlerRaw(jsonToSend);
         request.downloadHandler = new DownloadHandlerBuffer();
@@ -131,19 +176,23 @@ public class AppManager : MonoBehaviour
         
         yield return request.SendWebRequest();
         
+        MenuManager.Instance.ShowLoading(false);
+        
         if (request.result == UnityWebRequest.Result.Success)
         {
             Debug.Log($"Questionnaire submitted successfully: {request.downloadHandler.text}");
-            OnQuestionnaireSubmitted?.Invoke(questionnaire);
             OnQuestionnaireSubmissionComplete?.Invoke(true);
         }
         else
         {
             Debug.LogError($"Failed to submit questionnaire: {request.error}");
             OnQuestionnaireSubmissionComplete?.Invoke(false);
+            MenuManager.Instance.ShowNotification("Submission failed. Check server connection.", 3f);
         }
     }
     
+    // ... (rest of AppManager methods remain the same) ...
+
     /// <summary>
     /// Set user profile
     /// </summary>
@@ -160,10 +209,12 @@ public class AppManager : MonoBehaviour
     {
         selectedTherapist = null;
         selectedTherapyType = TherapyType.None;
-        currentQuestionnaire = new QuestionnaireData();
+        completedQuestions = new List<Question>();
         Debug.Log("Session cleared");
     }
 }
+
+// ... (TherapyType, TherapistProfile, QuestionnaireData, QuestionAnswer, QuestionType, UserProfile, and SessionData structs/classes remain the same) ...
 
 /// <summary>
 /// Therapy types available
@@ -287,4 +338,34 @@ public class SessionData
     public string userId;
     public string userName;
     public QuestionnaireData questionnaire;
+}
+
+[System.Serializable]
+public struct QuestionSubmission
+{
+    public string question;
+    public int answer;
+}
+
+/// <summary>
+/// Simplified therapist data structure for submission.
+/// </summary>
+[System.Serializable]
+public struct TherapistSubmission
+{
+    public string id;
+    public string name;
+    public string specialization;
+}
+
+/// <summary>
+/// The main payload structure for the entire submission.
+/// </summary>
+[System.Serializable]
+public struct SubmissionPayload
+{
+    public TherapistSubmission therapist;
+    public List<QuestionSubmission> questionnaire;
+    public string timestamp;
+    public string userId;
 }

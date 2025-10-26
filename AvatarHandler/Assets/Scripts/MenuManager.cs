@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Lean.Gui;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +19,8 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject sessionPanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject loadingPanel;
-    
+    [SerializeField] private LeanWindow LeanWindow;
+    [SerializeField] private Text notificationText;
     [Header("UI Elements")]
     [SerializeField] private Button backButton;
     [SerializeField] private TextMeshProUGUI titleText;
@@ -36,6 +38,7 @@ public class MenuManager : MonoBehaviour
     private static MenuManager _instance;
     public static MenuManager Instance => _instance;
     
+   
     private void Awake()
     {
         if (_instance != null && _instance != this)
@@ -52,6 +55,18 @@ public class MenuManager : MonoBehaviour
     {
         InitializeMenu();
         ShowMainMenu();
+        
+        // NEW: Subscribe to the submission complete event
+        AppManager.Instance.OnQuestionnaireSubmissionComplete += HandleSubmissionComplete;
+    }
+
+    private void OnDestroy()
+    {
+        // NEW: Unsubscribe to prevent memory leaks
+        if (AppManager.Instance != null)
+        {
+            AppManager.Instance.OnQuestionnaireSubmissionComplete -= HandleSubmissionComplete;
+        }
     }
     
     private void InitializeMenu()
@@ -94,7 +109,6 @@ public class MenuManager : MonoBehaviour
                 panel.SetActive(false);
         }
     }
-    
     /// <summary>
     /// Show main menu
     /// </summary>
@@ -132,10 +146,37 @@ public class MenuManager : MonoBehaviour
         ShowPanel(therapyTypePanel, "Select Therapy Type", true);
     }
     
-    /// <summary>
-    /// Show session screen
-    /// </summary>
     public void ShowSession()
+    {
+        // NEW: Initiate the submission via AppManager.
+        // The transition to the panel happens *after* the server responds.
+        if (AppManager.Instance.SelectedTherapist == null || AppManager.Instance.completedQuestions == null)
+        {
+            ShowNotification("Setup incomplete. Please select a therapist and complete the questionnaire.");
+            return;
+        }
+        
+        // Call AppManager to handle the data preparation and network submission
+        AppManager.Instance.SubmitQuestionnaire();
+    }
+    
+    /// <summary>
+    /// Private handler for the AppManager submission event.
+    /// </summary>
+    private void HandleSubmissionComplete(bool success)
+    {
+        if (success)
+        {
+            ShowNotification("Data submission complete. Starting session.", 2f);
+            ShowPanel(sessionPanel, "Therapy Session", true);
+        }
+        else
+        {
+            ShowNotification("Failed to start session. Data submission failed.", 3f);
+        }
+    }
+    
+    public void OnSuccessDataToServerSessionInfoSent()
     {
         if (AppManager.Instance.SelectedTherapist == null)
         {
@@ -144,6 +185,8 @@ public class MenuManager : MonoBehaviour
         }
         ShowPanel(sessionPanel, "Therapy Session", true);
     }
+    
+
     
     /// <summary>
     /// Show settings screen
@@ -279,16 +322,11 @@ public class MenuManager : MonoBehaviour
     /// </summary>
     public void ShowNotification(string message, float duration = 2f)
     {
-        StartCoroutine(ShowNotificationCoroutine(message, duration));
+        LeanWindow.On = true;
+        notificationText.text = message;
     }
     
-    private IEnumerator ShowNotificationCoroutine(string message, float duration)
-    {
-        // This would show a notification UI element
-        // For now, just log it
-        Debug.Log($"Notification: {message}");
-        yield return new WaitForSeconds(duration);
-    }
+ 
     
     /// <summary>
     /// Quit application

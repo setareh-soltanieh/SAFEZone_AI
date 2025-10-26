@@ -99,7 +99,7 @@ public class QuestionnaireManager : MonoBehaviour
     private void OnQuestionnaireCompleted()
     {
         SetUIInteractable(false);
-
+        AppManager.Instance.completedQuestions = questions;
         // Show a finish panel or do something with the data.
         if (finishPanel != null) finishPanel.SetActive(true);
         

@@ -20,7 +20,7 @@ public class TherapistSelectionUI : MonoBehaviour
     
     [SerializeField] private List<TherapistCardSimple> therapistCards = new List<TherapistCardSimple>();
     private TherapistCardSimple currentlySelectedCard;
-    private TherapistData currentlySelectedData;
+    public TherapistData currentlySelectedData;
 
     [SerializeField] private Canvas therapistSelection;
     
@@ -35,7 +35,12 @@ public class TherapistSelectionUI : MonoBehaviour
             confirmSelectionButton.onClick.AddListener(OnConfirmSelection);
             confirmSelectionButton.interactable = false;
         }
-        OnTherapistCardSelected(therapistCards[0], therapistDataList[0]);
+        
+        // Ensure data exists before calling the selection method
+        if (therapistCards.Count > 0 && therapistDataList.Count > 0)
+        {
+             OnTherapistCardSelected(therapistCards[0], therapistDataList[0]);
+        }
     }
     
     /// <summary>
@@ -43,7 +48,6 @@ public class TherapistSelectionUI : MonoBehaviour
     /// </summary>
     private void SetupTherapistCards()
     {
-
         PopulateCardsWithData();
     }
     
@@ -115,6 +119,17 @@ public class TherapistSelectionUI : MonoBehaviour
         }
         
         Debug.Log($"Selected therapist: {data.therapistName}");
+        
+        // V V V --- THE REQUIRED UPDATE IS HERE --- V V V
+        
+        // Convert the simple TherapistData to the AppManager's TherapistProfile structure
+        TherapistProfile profile = ConvertToTherapistProfile(currentlySelectedData);
+        
+        // Set the converted profile in the global AppManager state
+        AppManager.Instance.SetSelectedTherapist(profile);
+        
+        // ^ ^ ^ --- END OF REQUIRED UPDATE --- ^ ^ ^
+        
         MenuManager.Instance.ShowMainMenu();
     }
     
@@ -137,10 +152,24 @@ public class TherapistSelectionUI : MonoBehaviour
         }
     }
     
-    /* * NOTE: The 'TherapistData' and 'TherapistCardSimple' classes are assumed to exist elsewhere.
-     * I've included the TherapistData structure below for completeness, but it should be in its own file 
-     * or at the bottom of the simplified script if it's not a standalone class.
-     */
+    /// <summary>
+    /// Helper method to map TherapistData to TherapistProfile.
+    /// Note: Missing fields in TherapistData (like languages, therapyTypes) are left as default/empty.
+    /// </summary>
+    private TherapistProfile ConvertToTherapistProfile(TherapistData data)
+    {
+        return new TherapistProfile
+        {
+            id = data.therapistId,
+            name = data.therapistName,
+            description = data.description,
+            specialization = data.specialization,
+            yearsOfExperience = data.yearsOfExperience,
+            rating = data.rating,
+            profileImage = data.profilePicture,
+            // Languages and TherapyTypes are not available in TherapistData, so they remain empty lists (as defined in TherapistProfile constructor)
+        };
+    }
 }
 
 // -------------------------------------------------------------------------------------------------------------------
@@ -165,5 +194,6 @@ public class TherapistData
  * ASSUMPTIONS:
  * 1. 'TherapistCardSimple' exists and has a public 'Initialize(TherapistData data, int index, SimplifiedTherapistSelectionUI manager)' method.
  * 2. 'TherapistCardSimple' calls 'manager.OnTherapistCardSelected(this, this.data)' when clicked.
- * 3. The 'therapistDataList' is populated in the Unity Inspector.
+ * 3. The 'therapistDataList' is populated in the Unity Inspector
+ * 4. 'AppManager' and 'TherapistProfile' exist and are accessible.
  */
