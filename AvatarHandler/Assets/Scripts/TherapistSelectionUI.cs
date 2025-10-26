@@ -36,11 +36,11 @@ public class TherapistSelectionUI : MonoBehaviour
             confirmSelectionButton.interactable = false;
         }
         
-        // Ensure data exists before calling the selection method
-        if (therapistCards.Count > 0 && therapistDataList.Count > 0)
-        {
-             OnTherapistCardSelected(therapistCards[0], therapistDataList[0]);
-        }
+        // // Ensure data exists before calling the selection method
+        // if (therapistCards.Count > 0 && therapistDataList.Count > 0)
+        // {
+        //      OnTherapistCardSelected(therapistCards[0], therapistDataList[0]);
+        // }
     }
     
     /// <summary>

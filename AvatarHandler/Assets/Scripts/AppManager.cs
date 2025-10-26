@@ -106,7 +106,7 @@ public class AppManager : MonoBehaviour
     /// </summary>
     public void SubmitQuestionnaire()
     {
-        if (SelectedTherapist == null)
+        if (SelectedTherapist == null || completedQuestions == null || completedQuestions.Count == 0)
         {
             Debug.LogError("Cannot submit: No therapist selected.");
             OnQuestionnaireSubmissionComplete?.Invoke(false);
