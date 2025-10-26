@@ -1,0 +1,17 @@
+# Core API client
+openai>=1.0.0
+
+# Audio I/O (essential for microphone/speaker)
+sounddevice>=0.4.0
+
+# Basic array operations
+numpy>=1.21.0
+
+# Text tokenization (for sentence splitting)
+nltk>=3.8.0
+
+# Pretty console output
+rich>=13.0.0
+
+# Keyboard input for press-to-talk
+keyboard>=0.13.5

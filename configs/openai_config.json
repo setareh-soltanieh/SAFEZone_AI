@@ -1,0 +1,24 @@
+{
+  "mode": "local",
+  "log_level": "info",
+
+  "empty_vad_sample_rate": 16000,
+
+  "openai_stt_model_name": "whisper-1",
+  "openai_stt_max_tokens": 256,
+
+  "openai_llm_model_name": "gpt-4o-mini",
+  "openai_llm_max_tokens": 128,
+  "openai_llm_temperature": 0.7,
+  "openai_llm_top_p": 1.0,
+  "openai_llm_stream": false,
+
+  "openai_tts_model_name": "tts-1",
+  "openai_tts_voice": "alloy",
+  "openai_tts_stream_speech": false,
+  "openai_tts_stream_chat": false,
+  "openai_tts_play_steps_s": 1.0,
+  "openai_tts_blocksize": 512
+}
+
+

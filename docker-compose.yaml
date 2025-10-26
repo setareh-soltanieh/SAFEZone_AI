@@ -1,0 +1,21 @@
+version: "3.9"
+services:
+  therapy-pipeline:
+    build: .
+    container_name: therapy_pipeline
+    environment:
+      # Provide your keys here or via an .env file
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - BOSON_API_KEY=${BOSON_API_KEY}
+      # Choose which config to run inside the container
+      - PIPELINE_CONFIG=${PIPELINE_CONFIG:-configs/openai_all.json}
+    volumes:
+      - ./:/app
+    command: ["python", "main.py"]
+    # For local audio I/O, containerized audio may not be usable.
+    # Prefer running locally for 'mode=local'. Socket mode works in Docker.
+    ports:
+      - "12345:12345"
+      - "12346:12346"
+
+

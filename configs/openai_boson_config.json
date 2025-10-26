@@ -1,0 +1,28 @@
+{
+  "mode": "local",
+  "log_level": "info",
+
+  "empty_vad_sample_rate": 16000,
+
+  "openai_stt_model_name": "whisper-1",
+  "openai_stt_max_tokens": 256,
+
+  "openai_llm_model_name": "gpt-4o-mini",
+  "openai_llm_max_tokens": 128,
+  "openai_llm_temperature": 0.7,
+  "openai_llm_top_p": 1.0,
+  "openai_llm_stream": false,
+
+  "boson_tts_model_name": "higgs-audio-generation-Hackathon",
+  "boson_tts_voice": "en_woman",
+  "boson_tts_play_steps_s": 1.0,
+  "boson_tts_blocksize": 512,
+  
+  "boson_tts_clone_enabled": true,
+  "boson_tts_clone_reference_path": "C:/Users/yak_55/Desktop/Hackaton/paul_weston_therapy_sessions/files/us/paul_short.wav",
+  "boson_tts_clone_reference_transcript": "",
+  "boson_tts_clone_reference_transcript_path": "C:/Users/yak_55/Desktop/Hackaton/paul_weston_therapy_sessions/files/us/paul_short.txt",
+  "boson_tts_clone_system_prompt": "You are an AI assistant designed to convert text into speech.\nBe superised when generating the audio.\n<|scene_desc_start|>\nAudio is recorded from a quiet room.\n<|scene_desc_end|>"
+}
+
+
