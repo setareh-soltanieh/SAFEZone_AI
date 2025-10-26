@@ -8,6 +8,12 @@ This repository provides a unified, configurable speech-to-speech pipeline that 
 
 You control the combination with a single JSON config passed to `main.py`.
 
+### Presentation Video
+
+Watch the SAFEZone AI presentation: [Presentation Video (Google Drive)](https://drive.google.com/file/d/1CqxBj3Go6H3Opm6P-1mPiUsH8TcX5OJI/view?usp=sharing)
+
+The slide deck is included in this repository as `SAFEZone AI.pptx`.
+
 ### What this project represents
 
 We are building an AI-powered online therapy experience that enables users to engage in realistic, emotionally intelligent therapy sessions with virtual therapists. Users begin by completing a short information form about themselves and then select the therapist they’d like to talk to, including familiar TV characters such as Dr. Paul Weston and Dr. Gina Toll from In Treatment, as well as Matthew McConaughey, Keanu Reeves, and Scarlett Johansson.
