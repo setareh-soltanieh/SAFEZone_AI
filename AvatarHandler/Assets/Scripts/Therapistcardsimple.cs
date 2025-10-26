@@ -9,7 +9,7 @@ using UnityEngine.EventSystems;
 /// <summary>
 /// Individual therapist card component that displays therapist info and handles selection
 /// </summary>
-public class TherapistCardSimple : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
+public class TherapistCardSimple : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private Image profilePicture;
