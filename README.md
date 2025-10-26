@@ -3,7 +3,7 @@
 This repository provides a unified, configurable speech-to-speech pipeline that lets you mix providers per stage:
 
 - STT (speech-to-text): OpenAI or Boson AI
-- LLM (text generation): OpenAI or Boson AI
+- LLM (text generation): OpenAI or Boson AI 
 - TTS (text-to-speech): OpenAI or Boson AI
 
 You control the combination with a single JSON config passed to `main.py`.
